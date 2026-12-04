@@ -1,7 +1,7 @@
 # Crash Report: `crash_example` (Task 2)
 
 ## 1. Description
-`crash_example` prints its banner and then terminates with SIGSEGV (shell exit status 139 = 128 + 11), and the `nums[0]=` line is never reached. 
+`crash_example` prints its banner and then terminates with SIGSEGV (shell exit status 139 = 128 + 11), and the `nums[0]=` line is never reached.
 
 Note: the `printf` output may not appear when stdout is not a terminal. Output is buffered and lost when the process is killed by the signal, so when the output was captured by a script, nothing was printed at all. The crash location should therefore come from the source and Valgrind, not from the last printed line.
 
@@ -34,8 +34,6 @@ Valgrind: `Invalid write of size 4 at main (crash_example.c:32)`, `Address 0x0 i
 In `main`, check `if (!nums) { ... return 1; }` before using it. A separate decision is whether `n = 0` should be an error or should be allowed (for instance by always allocating at least one element).
 
 ## 6. Critique of AI-provided explanations
-
-**How this section was produced.** Below are claims by AI explaining how the program crashes, some explanation are partially true or completely wrong
 
 ### Possible causes proposed
 

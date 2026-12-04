@@ -1,6 +1,7 @@
 # Valgrind Analysis (Task 1)
 
-Command to run: 
+Command used (run inside the Alpine/Docker image, since Valgrind does not run on macOS):
+
 ```bash
 valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes ./<program>
 ```
@@ -53,6 +54,7 @@ Invalid read of size 4  at main (aliasing_example.c:42)
 | line 42 | read `b[2]` | `0x4936048` | +8 | 2 (8 ÷ 4) |
 | line 44 | write `b[3] = 1234` | `0x493604c` | +12 | 3 |
 | line 45 | read `b[3]` | `0x493604c` | +12 | 3 |
+
 (block start = `0x4936040`, size 20 bytes, so it spans `0x4936040` to `0x4936053`)
 
 - **Type:** use-after-free. Reads (lines 42, 45) and a write (line 44).
@@ -80,19 +82,17 @@ Process terminating with default action of signal 11 (SIGSEGV)
 
 ## AI explanation review
 
-**How this section was produced.** Statement below are what AI generate when asked to interpret this Valgrind output. 
-
-### Example 1: identity wrong block for the leak (incorrect)
+### Example 1: the wrong block is blamed for the leak (incorrect)
 
 AI output: *"The leak in `heap_example` is `alice` itself. The `Person` struct was never freed."*
 
-**Why it is wrong:** the struct is freed. `person_free_partial(alice)` runs at line 69 and calls `free(p)` at line 41. Valgrind's allocation stack ends at `heap_example.c:21`, which is the `malloc(len + 1)` for the **name** (`0x4936090`), not the `malloc(sizeof(Person))` at line 14. We can also verify when looking at the size of the variable and struct: 6 bytes is `"Alice"` plus NUL, while a `Person` is 16 bytes.
+**Why it is wrong:** the struct is freed. `person_free_partial(alice)` runs at line 69 and calls `free(p)` at line 41. Valgrind's allocation stack ends at `heap_example.c:21`, which is the `malloc(len + 1)` for the **name** (`0x4936090`), not the `malloc(sizeof(Person))` at line 14. The size agrees too: 6 bytes is `"Alice"` plus NUL, while a `Person` is 16 bytes.
 
-**How to verified:** (1) the line number in the report (21 vs 14), (2) the byte count (6 vs 16), (3) counting `malloc` and `free` calls in the code (4 vs 3).
+**How I verified it:** (1) the line number in the report (21 vs 14), (2) the byte count (6 vs 16), (3) counting `malloc` and `free` calls in the code (4 vs 3).
 
 ### Example 2: a leak is claimed where there is none (incorrect)
 
-AI ouput: *"`aliasing_example` leaks memory and also uses it illegally."*
+AI output: *"`aliasing_example` leaks memory and also uses it illegally."*
 
 **Why it is wrong:** Valgrind reports `All heap blocks were freed -- no leaks are possible` (1 alloc, 1 free). The problem is the opposite of a leak: the block at `0x4936040` was freed too early, then used.
 

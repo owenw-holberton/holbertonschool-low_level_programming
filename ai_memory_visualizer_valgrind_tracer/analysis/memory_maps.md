@@ -121,8 +121,6 @@ On macOS the read at line 42 printed `2043`, not `22`. After `free`, the allocat
 
 ## 4. Review of AI-generated explanations
 
-**How this section was produced.** Statements below are claim that AI tool makes when asked for memory maps of these programs.
-
 ### Example 1: dangling pointer after `free` (misleading)
 
 AI output: *"After `free(a)`, `b` becomes NULL or invalid, so `b[2]` will fail or return garbage."*
@@ -138,12 +136,10 @@ AI output: *"After `free(a)`, `b` becomes NULL or invalid, so `b[2]` will fail o
 
 AI output: *"`heap_example` leaks `alice` because the struct is never freed."*
 
-**Why it is wrong:** 
-The struct *is* freed, because `person_free_partial(alice)` calls `free(p)` at line 41. The leaked block is `alice->name` (block B, `0x600000a68040`), 6 bytes. Valgrind agrees: the allocation stack ends at `heap_example.c:21` (the name `malloc`), not line 14 (the struct `malloc`), and the size is 6, not 16.
+**Why it is wrong:** The struct *is* freed, because `person_free_partial(alice)` calls `free(p)` at line 41. The leaked block is `alice->name` (block B, `0x600000a68040`), 6 bytes. Valgrind agrees: the allocation stack ends at `heap_example.c:21` (the name `malloc`), not line 14 (the struct `malloc`), and the size is 6, not 16.
 
 ### Example 3: stack frames (incomplete)
 
 AI output: *"The `local_int` address printed in the exit phase is the same as in the enter phase because the variable is still alive."*
 
-**Why it is wrong:** 
-The enter-phase `dump_frame` frame was destroyed when that call returned. The exit-phase call builds a new frame in the same stack slot, since the stack depth is the same, and the value is recomputed (`100 + depth`). Same address, different variable instance.
+**Why it is wrong:** The enter-phase `dump_frame` frame was destroyed when that call returned. The exit-phase call builds a new frame in the same stack slot, since the stack depth is the same, and the value is recomputed (`100 + depth`). Same address, different variable instance.
