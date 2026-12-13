@@ -70,12 +70,14 @@ int session_set_data(session_t *s, const unsigned char *data, size_t data_len)
 		return 1;
 	}
 
-	tmp = (unsigned char *)realloc(s->data, data_len);
+	/* copy before freeing: data may point into the old buffer */
+	tmp = (unsigned char *)malloc(data_len);
 	if (!tmp)
 		return 0;
-	s->data = tmp;
+	memcpy(tmp, data, data_len);
 
-	memcpy(s->data, data, data_len);
+	free(s->data);
+	s->data = tmp;
 	s->data_len = data_len;
 	return 1;
 }
